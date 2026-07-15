@@ -218,8 +218,8 @@ This project was developed for educational purposes as part of the AI Engineerin
 * OpenWeatherMap API
 * Google Fonts
 * Visual Studio Code
-* HTML5
-* CSS3
+* HTML
+* CSS
 * JavaScript
 
 ---
