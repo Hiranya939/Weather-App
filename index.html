@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> Assam Weather | Local Forecast for Assam Districts</title>
+  <meta name="description" content="A weather forecast app for towns across Assam, India — current conditions, hourly and 5-day forecast." />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- =========================================================
+       Weather-reactive background layer (color changes via JS)
+  ========================================================== -->
+  <div id="bgLayer" class="bg-layer bg-default" aria-hidden="true"></div>
+
+  <!-- =========================================================
+       Offline banner
+  ========================================================== -->
+  <div id="offlineBanner" class="offline-banner" hidden>
+    📡 No Internet Connection — showing last loaded data.
+  </div>
+
+  <!-- =========================================================
+       Loading overlay
+  ========================================================== -->
+  <div id="loadingOverlay" class="loading-overlay" hidden>
+    <div class="spinner"></div>
+    <p class="loading-text">Fetching the sky for you…</p>
+  </div>
+
+  <div class="page">
+
+    <!-- =========================================================
+         Header
+    ========================================================== -->
+    <header class="site-header fade-in">
+      <div class="brand-block">
+        <span class="brand-emoji">🌦️</span>
+        <div>
+          <h1 class="brand-title">Assam Weather</h1>
+          <p class="brand-tagline">Local forecasts for towns across Assam</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="unitToggleBtn" class="pill-btn" title="Switch temperature unit">°C / °F</button>
+        <button id="darkModeBtn" class="pill-btn" title="Toggle dark mode">🌙 Dark</button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         Search section
+    ========================================================== -->
+    <section class="search-section glass-card fade-in">
+      <div class="search-row">
+        <input
+          type="text"
+          id="cityInput"
+          class="search-input"
+          placeholder="Type an Assam city — e.g. Guwahati, Jorhat, Tezpur…"
+          autocomplete="off"
+        />
+        <select id="cityDropdown" class="city-dropdown" aria-label="Choose an Assam city">
+          <option value="">— or pick from the list —</option>
+        </select>
+        <button id="searchBtn" class="search-btn">🔍 Search</button>
+      </div>
+      <p id="searchError" class="search-error" hidden></p>
+
+      <!-- Recent searches -->
+      <div id="historyRow" class="history-row" hidden>
+        <span class="history-label">Recent:</span>
+        <div id="historyChips" class="history-chips"></div>
+        <button id="clearHistoryBtn" class="clear-history-btn" title="Clear recent searches">Clear</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         Current weather hero card
+    ========================================================== -->
+    <section id="currentWeatherSection" class="current-card glass-card fade-in" hidden>
+      <div class="current-top">
+        <div class="current-place">
+          <h2 id="cityName">—</h2>
+          <p id="dateTimeLine" class="date-time-line">—</p>
+        </div>
+        <div class="current-icon-block">
+          <img id="weatherIcon" class="weather-icon" src="" alt="" />
+          <p id="weatherDesc" class="weather-desc">—</p>
+        </div>
+      </div>
+
+      <div class="current-temp-block">
+        <span id="currentTemp" class="current-temp">--°</span>
+        <span id="feelsLike" class="feels-like">Feels like --°</span>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <span class="stat-label">💧 Humidity</span>
+          <span id="statHumidity" class="stat-value">--%</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">🌬️ Wind Speed</span>
+          <span id="statWind" class="stat-value">-- km/h</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">🧭 Pressure</span>
+          <span id="statPressure" class="stat-value">-- hPa</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">👁️ Visibility</span>
+          <span id="statVisibility" class="stat-value">-- km</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">🌅 Sunrise</span>
+          <span id="statSunrise" class="stat-value">--:--</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">🌇 Sunset</span>
+          <span id="statSunset" class="stat-value">--:--</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">☀️ UV Index</span>
+          <span id="statUv" class="stat-value">N/A</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-label">🫧 Air Quality</span>
+          <span id="statAqi" class="stat-value">N/A</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         Hourly forecast
+    ========================================================== -->
+    <section id="hourlySection" class="forecast-section fade-in" hidden>
+      <h3 class="section-title">Hourly Forecast</h3>
+      <div id="hourlyStrip" class="hourly-strip"></div>
+    </section>
+
+    <!-- =========================================================
+         5-day forecast
+    ========================================================== -->
+    <section id="dailySection" class="forecast-section fade-in" hidden>
+      <h3 class="section-title">5-Day Forecast</h3>
+      <div id="dailyGrid" class="daily-grid"></div>
+    </section>
+
+    <!-- =========================================================
+         About Assam Weather
+    ========================================================== -->
+    <section class="about-card glass-card fade-in">
+      <h3 class="section-title">About Assam Weather</h3>
+      <p>
+        Assam Weather is a small, focused forecast tool built for the towns and districts of
+        Assam — from the Brahmaputra valley to the Barak valley. Instead of trying to cover
+        every city on Earth, it sticks to 25 Assamese towns so the search stays fast and the
+        results stay relevant to people actually checking the sky here.
+      </p>
+      <p>
+        Live conditions are pulled from OpenWeatherMap and refreshed on every search. Your
+        last few searches are remembered on this device (via <code>localStorage</code>) so you
+        can jump back to them without retyping.
+      </p>
+    </section>
+
+    <!-- =========================================================
+         Footer
+    ========================================================== -->
+    <footer class="site-footer fade-in">
+      <p>Designed by Hiranya Das</p>
+      <p class="footer-sub">Weather data © OpenWeatherMap · Built with HTML, CSS &amp; vanilla JavaScript</p>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,861 @@
+/* =============================================================
+   ASSAM WEATHER — style.css
+   Designed by Hiranya Das
+   -------------------------------------------------------------
+   Table of contents:
+   1. Reset & base
+   2. CSS variables (light + dark)
+   3. Weather-reactive background layer
+   4. Layout shell
+   5. Header
+   6. Glassmorphism card base
+   7. Search section
+   8. Recent searches
+   9. Current weather hero card
+   10. Stat grid tiles
+   11. Hourly forecast strip
+   12. Daily forecast grid
+   13. About section
+   14. Footer
+   15. Loading overlay + spinner
+   16. Offline banner
+   17. Buttons & hover effects
+   18. Animations & fade-ins
+   19. Custom scrollbar
+   20. Responsive media queries
+============================================================= */
+
+/* -------------------------------------------------------------
+   1. Reset & base
+------------------------------------------------------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Nunito", sans-serif;
+  color: var(--text-main);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: color 0.4s ease;
+}
+
+h1, h2, h3, h4 {
+  font-family: "Poppins", sans-serif;
+}
+
+button, input, select {
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* -------------------------------------------------------------
+   2. CSS variables — light theme (default) + dark theme override
+------------------------------------------------------------- */
+:root {
+  /* Core palette — three families of color, combined per section */
+  --sunset-coral: #ff8a65;
+  --sunset-gold: #ffd166;
+  --sky-blue: #4ea8de;
+  --sky-deep: #3a86ff;
+  --leaf-teal: #06d6a0;
+  --berry-purple: #8338ec;
+  --berry-pink: #ff5d8f;
+  --night-navy: #14213d;
+
+  --text-main: #1c2541;
+  --text-muted: #4b5563;
+  --text-on-dark: #f4f7fb;
+
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: rgba(31, 41, 55, 0.18);
+
+  --tile-bg: rgba(255, 255, 255, 0.5);
+  --tile-border: rgba(255, 255, 255, 0.7);
+
+  --danger: #e63946;
+  --success: #06d6a0;
+
+  --radius-lg: 26px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+}
+
+body.dark-mode {
+  --text-main: #f1f5f9;
+  --text-muted: #cbd5e1;
+
+  --glass-bg: rgba(20, 24, 42, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-shadow: rgba(0, 0, 0, 0.45);
+
+  --tile-bg: rgba(255, 255, 255, 0.06);
+  --tile-border: rgba(255, 255, 255, 0.12);
+}
+
+/* -------------------------------------------------------------
+   3. Weather-reactive background layer
+   A fixed full-screen layer sitting behind everything. Its
+   gradient class is swapped by JS based on the fetched
+   weather condition, and it transitions smoothly.
+------------------------------------------------------------- */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  transition: background 1.1s ease-in-out;
+  background-size: 200% 200%;
+  animation: gradientDrift 18s ease infinite;
+}
+
+@keyframes gradientDrift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.bg-default {
+  background: linear-gradient(135deg, #a8edea, #fed6e3 45%, #fbc2eb 100%);
+}
+.bg-sunny {
+  background: linear-gradient(135deg, #ffd166 0%, #ff8a65 55%, #ff5d8f 100%);
+}
+.bg-clouds {
+  background: linear-gradient(135deg, #cfd9df 0%, #8ea3b0 50%, #4b5f73 100%);
+}
+.bg-rain {
+  background: linear-gradient(135deg, #4b6cb7 0%, #182848 55%, #06d6a0 100%);
+}
+.bg-thunderstorm {
+  background: linear-gradient(135deg, #232526 0%, #414345 45%, #8338ec 100%);
+}
+.bg-snow {
+  background: linear-gradient(135deg, #e6f0ff 0%, #c9d6ff 50%, #a1c4fd 100%);
+}
+.bg-mist {
+  background: linear-gradient(135deg, #bdc3c7 0%, #9ca3af 50%, #6b7280 100%);
+}
+
+body.dark-mode .bg-layer {
+  filter: brightness(0.45) saturate(1.1);
+}
+
+/* -------------------------------------------------------------
+   4. Layout shell
+------------------------------------------------------------- */
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+/* -------------------------------------------------------------
+   5. Header
+------------------------------------------------------------- */
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-emoji {
+  font-size: 42px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.15));
+}
+
+.brand-title {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+.brand-tagline {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+}
+
+/* -------------------------------------------------------------
+   6. Glassmorphism card base
+------------------------------------------------------------- */
+.glass-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 40px var(--glass-shadow);
+  padding: 26px 28px;
+  transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.4s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 50px var(--glass-shadow);
+}
+
+/* -------------------------------------------------------------
+   7. Search section
+------------------------------------------------------------- */
+.search-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.search-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.search-input {
+  flex: 1 1 220px;
+  padding: 14px 18px;
+  font-size: 15px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--tile-border);
+  background: var(--tile-bg);
+  color: var(--text-main);
+  outline: none;
+  transition: border 0.25s ease, box-shadow 0.25s ease;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-input:focus {
+  border-color: var(--sky-deep);
+  box-shadow: 0 0 0 4px rgba(58, 134, 255, 0.18);
+}
+
+.city-dropdown {
+  padding: 14px 16px;
+  font-size: 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--tile-border);
+  background: var(--tile-bg);
+  color: var(--text-main);
+  cursor: pointer;
+  min-width: 190px;
+}
+
+.search-btn {
+  padding: 14px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  border: none;
+  border-radius: var(--radius-md);
+  color: #fff;
+  background: linear-gradient(120deg, var(--sky-deep), var(--berry-purple));
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(58, 134, 255, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.search-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.08);
+  box-shadow: 0 12px 26px rgba(58, 134, 255, 0.45);
+}
+
+.search-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.search-error {
+  color: var(--danger);
+  font-weight: 600;
+  font-size: 13.5px;
+  padding: 4px 2px 0;
+}
+
+/* -------------------------------------------------------------
+   8. Recent searches
+------------------------------------------------------------- */
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+  border-top: 1px dashed var(--tile-border);
+}
+
+.history-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.history-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.history-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.history-chip:hover {
+  background: linear-gradient(120deg, var(--sky-blue), var(--leaf-teal));
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+.clear-history-btn {
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.clear-history-btn:hover {
+  color: var(--danger);
+}
+
+/* -------------------------------------------------------------
+   9. Current weather hero card
+------------------------------------------------------------- */
+.current-card {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.current-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.current-place h2 {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.date-time-line {
+  font-size: 13.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  font-weight: 500;
+}
+
+.current-icon-block {
+  text-align: center;
+}
+
+.weather-icon {
+  width: 84px;
+  height: 84px;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.2));
+  animation: floatIcon 3.5s ease-in-out infinite;
+}
+
+@keyframes floatIcon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.weather-desc {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  text-transform: capitalize;
+  margin-top: 4px;
+}
+
+.current-temp-block {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.current-temp {
+  font-size: 76px;
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(120deg, var(--sky-deep), var(--berry-purple), var(--berry-pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.03em;
+}
+
+.feels-like {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* -------------------------------------------------------------
+   10. Stat grid tiles
+------------------------------------------------------------- */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-tile {
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+
+.stat-tile:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, rgba(78, 168, 222, 0.18), rgba(131, 56, 236, 0.14));
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* -------------------------------------------------------------
+   11. Hourly forecast strip
+------------------------------------------------------------- */
+.forecast-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+  padding-left: 2px;
+}
+
+.hourly-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 6px 4px 14px;
+}
+
+.hourly-card {
+  flex: 0 0 auto;
+  width: 96px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px var(--glass-shadow);
+  padding: 14px 10px;
+  text-align: center;
+  transition: transform 0.25s ease;
+}
+
+.hourly-card:hover {
+  transform: translateY(-5px) scale(1.03);
+}
+
+.hourly-time {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.hourly-icon {
+  width: 42px;
+  height: 42px;
+  margin: 8px auto;
+}
+
+.hourly-temp {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.hourly-pop {
+  font-size: 10.5px;
+  color: var(--sky-deep);
+  font-weight: 600;
+  margin-top: 3px;
+}
+
+/* -------------------------------------------------------------
+   12. Daily forecast grid
+------------------------------------------------------------- */
+.daily-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.daily-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 22px var(--glass-shadow);
+  padding: 16px 12px;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.daily-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 34px var(--glass-shadow);
+}
+
+.daily-day {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.daily-date {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.daily-icon {
+  width: 46px;
+  height: 46px;
+  margin: 8px auto;
+}
+
+.daily-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: capitalize;
+  min-height: 28px;
+}
+
+.daily-range {
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.daily-range .hi {
+  color: var(--berry-pink);
+}
+
+.daily-range .lo {
+  color: var(--sky-deep);
+  margin-left: 6px;
+}
+
+/* -------------------------------------------------------------
+   13. About section
+------------------------------------------------------------- */
+.about-card p {
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--text-main);
+  margin-top: 10px;
+}
+
+.about-card code {
+  background: var(--tile-bg);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+/* -------------------------------------------------------------
+   14. Footer
+------------------------------------------------------------- */
+.site-footer {
+  text-align: center;
+  padding-top: 10px;
+}
+
+.site-footer p {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+.footer-sub {
+  font-weight: 500 !important;
+  font-size: 11.5px !important;
+  color: var(--text-muted) !important;
+  margin-top: 4px;
+}
+
+/* -------------------------------------------------------------
+   15. Loading overlay + spinner
+------------------------------------------------------------- */
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.spinner {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 6px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.loading-text {
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* -------------------------------------------------------------
+   16. Offline banner
+------------------------------------------------------------- */
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 998;
+  background: linear-gradient(120deg, #e63946, #ff8a65);
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+  font-size: 13.5px;
+  padding: 10px;
+}
+
+/* -------------------------------------------------------------
+   17. Buttons & hover effects (shared)
+------------------------------------------------------------- */
+.pill-btn {
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--tile-border);
+  background: var(--tile-bg);
+  color: var(--text-main);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.pill-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(120deg, var(--sky-blue), var(--berry-purple));
+  color: #fff;
+  box-shadow: 0 10px 22px rgba(58, 134, 255, 0.3);
+}
+
+.pill-btn:active {
+  transform: translateY(0);
+}
+
+/* -------------------------------------------------------------
+   18. Animations & fade-ins
+------------------------------------------------------------- */
+.fade-in {
+  animation: fadeInUp 0.7s ease both;
+}
+
+.site-header.fade-in { animation-delay: 0s; }
+.search-section.fade-in { animation-delay: 0.08s; }
+.current-card.fade-in { animation-delay: 0.16s; }
+.forecast-section.fade-in { animation-delay: 0.24s; }
+.about-card.fade-in { animation-delay: 0.32s; }
+.site-footer.fade-in { animation-delay: 0.4s; }
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* -------------------------------------------------------------
+   19. Custom scrollbar (hourly strip + page)
+------------------------------------------------------------- */
+.hourly-strip::-webkit-scrollbar {
+  height: 8px;
+}
+.hourly-strip::-webkit-scrollbar-track {
+  background: transparent;
+}
+.hourly-strip::-webkit-scrollbar-thumb {
+  background: linear-gradient(120deg, var(--sky-blue), var(--berry-purple));
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--sky-blue), var(--berry-purple));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* -------------------------------------------------------------
+   20. Responsive media queries
+------------------------------------------------------------- */
+
+/* Tablet */
+@media (max-width: 860px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .daily-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .current-temp {
+    font-size: 60px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+  .page {
+    padding: 18px 14px 44px;
+    gap: 18px;
+  }
+  .brand-title {
+    font-size: 21px;
+  }
+  .brand-emoji {
+    font-size: 32px;
+  }
+  .search-row {
+    flex-direction: column;
+  }
+  .city-dropdown,
+  .search-btn,
+  .search-input {
+    width: 100%;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .daily-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .current-top {
+    flex-direction: column;
+  }
+  .current-temp {
+    font-size: 52px;
+  }
+  .glass-card {
+    padding: 20px 18px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 380px) {
+  .daily-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stat-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* -------------------------------------------------------------
+   Hidden-attribute fix: several elements toggle visibility via
+   the native `hidden` attribute, but their own class rules set
+   `display: flex`, which — being an author-stylesheet class
+   selector — otherwise wins over the browser's default
+   `[hidden] { display: none }` rule. These overrides restore
+   correct hide/show behavior.
+------------------------------------------------------------- */
+.loading-overlay[hidden],
+.history-row[hidden],
+.current-card[hidden],
+.forecast-section[hidden] {
+  display: none;
+}
+
+/* Focus visibility for accessibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--sky-deep);
+  outline-offset: 2px;
+}
