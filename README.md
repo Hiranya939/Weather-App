@@ -11,7 +11,21 @@
 **University:** Assam down town University
 
 ---
+# 🌐 Live Demo
 
+🚀 Experience the project online:
+
+### **🔗 https://hiranya939.github.io/Weather-App/**
+
+---
+
+# 📂 GitHub Repository
+
+### Repository Link
+
+**https://github.com/hiranya939/Weather-App**
+
+---
 # 📖 Project Overview
 
 Assam Weather App is a modern weather forecasting application specially designed for cities and towns across Assam, India. The application provides users with accurate and real-time weather information through the OpenWeatherMap API.
